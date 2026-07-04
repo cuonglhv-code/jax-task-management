@@ -6,7 +6,9 @@ const PUBLIC_PATHS = ["/login"];
 export const proxy = auth((req) => {
   const { pathname } = req.nextUrl;
   const isPublic =
-    PUBLIC_PATHS.includes(pathname) || pathname.startsWith("/api/auth");
+    PUBLIC_PATHS.includes(pathname) ||
+    pathname.startsWith("/api/auth") ||
+    pathname.startsWith("/api/cron");
 
   if (!req.auth && !isPublic) {
     const loginUrl = new URL("/login", req.nextUrl.origin);
