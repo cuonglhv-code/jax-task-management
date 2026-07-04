@@ -1,16 +1,22 @@
 import { db } from "./index";
 import { allowlist } from "./schema";
 import { eq } from "drizzle-orm";
+import { normalizeEmail } from "./queries/users";
 
 async function seed() {
-  const email = process.env.SEED_MANAGER_EMAIL;
+  const rawEmail = process.env.SEED_MANAGER_EMAIL;
   const name = process.env.SEED_MANAGER_NAME ?? "Manager";
 
-  if (!email) {
+  if (!rawEmail) {
     throw new Error(
       "SEED_MANAGER_EMAIL must be set to bootstrap the first manager account"
     );
   }
+
+  // Must match the normalization applied at lookup time (getAllowlistEntry),
+  // or an uppercase-containing SEED_MANAGER_EMAIL silently locks out the
+  // very account meant to bootstrap the rest of the team.
+  const email = normalizeEmail(rawEmail);
 
   const existing = await db
     .select()
