@@ -17,6 +17,14 @@ function initials(name: string): string {
     .toUpperCase();
 }
 
+const ROLE_LABELS: Record<string, string> = {
+  manager: "Manager",
+  sales: "Sales",
+  teacher: "Teacher",
+  customer_care: "Customer care",
+  admin_support: "Admin support",
+};
+
 export async function SiteHeader() {
   const session = await auth();
   if (!session?.user) return null;
@@ -31,32 +39,58 @@ export async function SiteHeader() {
   ]);
 
   return (
-    <header className="flex items-center justify-between border-b px-6 py-3">
-      <nav className="flex items-center gap-4 text-sm font-medium">
-        <Link href="/tasks">Tasks</Link>
-        {canSeeDashboard && <Link href="/dashboard">Dashboard</Link>}
-        {canSeeAdmin && <Link href="/admin">Admin</Link>}
-      </nav>
-      <div className="flex items-center gap-3">
-        <NotificationBell notifications={notifications} unreadCount={unreadCount} />
-        <Avatar className="h-8 w-8">
-          <AvatarFallback>
-            {initials(session.user.name ?? session.user.email ?? "?")}
-          </AvatarFallback>
-        </Avatar>
-        <span className="text-sm text-muted-foreground">
-          {session.user.name} · {session.user.role}
-        </span>
-        <form
-          action={async () => {
-            "use server";
-            await signOut({ redirectTo: "/login" });
-          }}
-        >
-          <Button type="submit" variant="ghost" size="sm">
-            Sign out
-          </Button>
-        </form>
+    <header className="border-b border-border/80 bg-card/60 backdrop-blur-sm">
+      <div className="flex items-center justify-between px-6 py-3.5">
+        <div className="flex items-center gap-8">
+          <Link href="/tasks" className="flex items-baseline gap-1.5">
+            <span className="font-heading text-xl font-semibold tracking-tight text-foreground">
+              Nhật Ký
+            </span>
+            <span className="text-xs tracking-[0.2em] text-primary uppercase">
+              Việc
+            </span>
+          </Link>
+          <nav className="flex items-center gap-6 text-sm font-medium text-muted-foreground">
+            <Link href="/tasks" className="transition-colors hover:text-foreground">
+              Tasks
+            </Link>
+            {canSeeDashboard && (
+              <Link href="/dashboard" className="transition-colors hover:text-foreground">
+                Dashboard
+              </Link>
+            )}
+            {canSeeAdmin && (
+              <Link href="/admin" className="transition-colors hover:text-foreground">
+                Admin
+              </Link>
+            )}
+          </nav>
+        </div>
+        <div className="flex items-center gap-3">
+          <NotificationBell notifications={notifications} unreadCount={unreadCount} />
+          <div className="mx-1 h-6 w-px bg-border" />
+          <Avatar className="h-8 w-8 border border-border">
+            <AvatarFallback className="bg-accent font-heading text-accent-foreground">
+              {initials(session.user.name ?? session.user.email ?? "?")}
+            </AvatarFallback>
+          </Avatar>
+          <div className="flex flex-col leading-tight">
+            <span className="text-sm font-medium">{session.user.name}</span>
+            <span className="text-[11px] uppercase tracking-wide text-muted-foreground">
+              {ROLE_LABELS[session.user.role] ?? session.user.role}
+            </span>
+          </div>
+          <form
+            action={async () => {
+              "use server";
+              await signOut({ redirectTo: "/login" });
+            }}
+          >
+            <Button type="submit" variant="ghost" size="sm">
+              Sign out
+            </Button>
+          </form>
+        </div>
       </div>
     </header>
   );

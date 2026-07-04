@@ -27,9 +27,9 @@ export function CompletionTrendChart({ data }: { data: CompletionWeek[] }) {
         <Line
           type="monotone"
           dataKey="completionRate"
-          stroke="var(--color-primary, #1d4ed8)"
+          stroke="var(--color-primary)"
           strokeWidth={2}
-          dot={false}
+          dot={{ r: 3, fill: "var(--color-primary)", strokeWidth: 0 }}
         />
       </LineChart>
     </ResponsiveContainer>

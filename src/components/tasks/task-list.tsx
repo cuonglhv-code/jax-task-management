@@ -25,13 +25,25 @@ export function TaskList({ tasks }: { tasks: TaskWithRelations[] }) {
   return (
     <Table>
       <TableHeader>
-        <TableRow>
-          <TableHead>Title</TableHead>
-          <TableHead>Category</TableHead>
-          <TableHead>Assignee</TableHead>
-          <TableHead>Priority</TableHead>
-          <TableHead>Status</TableHead>
-          <TableHead>Deadline</TableHead>
+        <TableRow className="border-b-2 border-foreground/80 hover:bg-transparent">
+          <TableHead className="text-xs uppercase tracking-wide text-muted-foreground">
+            Title
+          </TableHead>
+          <TableHead className="text-xs uppercase tracking-wide text-muted-foreground">
+            Category
+          </TableHead>
+          <TableHead className="text-xs uppercase tracking-wide text-muted-foreground">
+            Assignee
+          </TableHead>
+          <TableHead className="text-xs uppercase tracking-wide text-muted-foreground">
+            Priority
+          </TableHead>
+          <TableHead className="text-xs uppercase tracking-wide text-muted-foreground">
+            Status
+          </TableHead>
+          <TableHead className="text-xs uppercase tracking-wide text-muted-foreground">
+            Deadline
+          </TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -46,7 +58,7 @@ export function TaskList({ tasks }: { tasks: TaskWithRelations[] }) {
               <TableCell>
                 <Link
                   href={`/tasks/${task.id}`}
-                  className="font-medium hover:underline"
+                  className="font-medium hover:text-primary hover:underline"
                 >
                   {task.title}
                 </Link>
@@ -61,7 +73,7 @@ export function TaskList({ tasks }: { tasks: TaskWithRelations[] }) {
               <TableCell>
                 <StatusBadge status={task.status} />
               </TableCell>
-              <TableCell className={overdue ? "font-medium text-red-600" : ""}>
+              <TableCell className={overdue ? "font-medium text-destructive" : ""}>
                 {task.deadline ? format(new Date(task.deadline), "MMM d, yyyy") : "—"}
                 {overdue && " ⚠"}
               </TableCell>

@@ -14,8 +14,11 @@ export default async function TasksPage() {
 
   return (
     <div className="flex flex-1 flex-col">
-      <div className="p-4 pb-0">
-        <h1 className="text-2xl font-semibold">My Tasks</h1>
+      <div className="p-6 pb-0">
+        <p className="text-xs font-medium uppercase tracking-[0.2em] text-primary">
+          Workspace
+        </p>
+        <h1 className="text-3xl font-semibold tracking-tight">My Tasks</h1>
       </div>
       <TasksView tasks={tasks} assignableUsers={assignableUsers} />
     </div>

@@ -63,7 +63,7 @@ export function NotificationBell({
           <Button variant="ghost" size="icon" className="relative">
             <Bell className="size-4" />
             {unreadCount > 0 && (
-              <span className="absolute -top-0.5 -right-0.5 flex size-4 items-center justify-center rounded-full bg-red-600 text-[10px] text-white">
+              <span className="absolute -top-0.5 -right-0.5 flex size-4 items-center justify-center rounded-full bg-destructive text-[10px] text-white">
                 {unreadCount > 9 ? "9+" : unreadCount}
               </span>
             )}

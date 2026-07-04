@@ -1,10 +1,13 @@
-import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 
-const PRIORITY_STYLES: Record<string, string> = {
-  low: "bg-emerald-50 text-emerald-700 border-emerald-200",
-  mid: "bg-amber-50 text-amber-800 border-amber-200",
-  high: "bg-red-50 text-red-700 border-red-200",
+function Dot({ className }: { className?: string }) {
+  return <span className={cn("inline-block size-1.5 rounded-full", className)} />;
+}
+
+const PRIORITY_DOT: Record<string, string> = {
+  low: "bg-[oklch(0.7_0.02_60)]",
+  mid: "bg-[oklch(0.62_0.13_85)]",
+  high: "bg-destructive",
 };
 
 const PRIORITY_LABELS: Record<string, string> = {
@@ -15,19 +18,17 @@ const PRIORITY_LABELS: Record<string, string> = {
 
 export function PriorityBadge({ priority }: { priority: string }) {
   return (
-    <Badge
-      variant="outline"
-      className={cn("font-normal", PRIORITY_STYLES[priority])}
-    >
+    <span className="inline-flex items-center gap-1.5 text-xs font-medium tracking-wide text-muted-foreground">
+      <Dot className={PRIORITY_DOT[priority]} />
       {PRIORITY_LABELS[priority] ?? priority}
-    </Badge>
+    </span>
   );
 }
 
-const STATUS_STYLES: Record<string, string> = {
-  todo: "bg-red-50 text-red-700 border-red-200",
-  doing: "bg-blue-50 text-blue-700 border-blue-200",
-  done: "bg-emerald-50 text-emerald-700 border-emerald-200",
+const STATUS_DOT: Record<string, string> = {
+  todo: "bg-muted-foreground/40",
+  doing: "bg-[oklch(0.5_0.09_200)]",
+  done: "bg-primary",
 };
 
 const STATUS_LABELS: Record<string, string> = {
@@ -38,8 +39,14 @@ const STATUS_LABELS: Record<string, string> = {
 
 export function StatusBadge({ status }: { status: string }) {
   return (
-    <Badge variant="outline" className={cn("font-normal", STATUS_STYLES[status])}>
+    <span
+      className={cn(
+        "inline-flex items-center gap-1.5 text-xs font-medium tracking-wide",
+        status === "done" ? "text-primary" : "text-foreground"
+      )}
+    >
+      <Dot className={STATUS_DOT[status]} />
       {STATUS_LABELS[status] ?? status}
-    </Badge>
+    </span>
   );
 }

@@ -26,7 +26,12 @@ export default async function AdminPage() {
 
   return (
     <div className="flex flex-col gap-6 p-6">
-      <h1 className="text-2xl font-semibold">Admin</h1>
+      <div>
+        <p className="text-xs font-medium uppercase tracking-[0.2em] text-primary">
+          Team
+        </p>
+        <h1 className="text-3xl font-semibold tracking-tight">Admin</h1>
+      </div>
 
       <Card>
         <CardHeader>

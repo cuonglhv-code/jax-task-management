@@ -32,7 +32,12 @@ export default async function DashboardPage() {
 
   return (
     <div className="flex flex-col gap-6 p-6">
-      <h1 className="text-2xl font-semibold">Team Dashboard</h1>
+      <div>
+        <p className="text-xs font-medium uppercase tracking-[0.2em] text-primary">
+          Overview
+        </p>
+        <h1 className="text-3xl font-semibold tracking-tight">Team Dashboard</h1>
+      </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Card>
@@ -81,7 +86,9 @@ export default async function DashboardPage() {
                       </Link>
                       <span
                         className={
-                          isOverdue ? "font-medium text-red-600" : "text-amber-600"
+                          isOverdue
+                            ? "font-medium text-destructive"
+                            : "text-[oklch(0.55_0.13_75)]"
                         }
                       >
                         {task.assignee.name} ·{" "}
