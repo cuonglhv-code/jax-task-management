@@ -1,10 +1,8 @@
-import { db } from "@/lib/db";
-import { tasks } from "@/lib/db/schema";
-import { eq } from "drizzle-orm";
 import {
   claimReminder,
   getActiveUsers,
   getDueSoonTasks,
+  getOpenTasksByAssignee,
   getOverdueTasks,
 } from "@/lib/db/queries/reminders";
 import { getResend, getEmailFrom } from "@/lib/email/resend";
@@ -42,15 +40,13 @@ export async function sendReminders(): Promise<ReminderSummary> {
   }
 
   const activeUsers = await getActiveUsers();
+  const openTasksByAssignee = await getOpenTasksByAssignee();
+
   for (const user of activeUsers) {
     const claimed = await claimReminder({ userId: user.id, reminderType: "digest" });
     if (!claimed) continue;
 
-    const ownedTasks = await db
-      .select()
-      .from(tasks)
-      .where(eq(tasks.assigneeId, user.id));
-    const openTasks = ownedTasks.filter((t) => t.status !== "done");
+    const openTasks = openTasksByAssignee.get(user.id) ?? [];
     const now = new Date();
     const dueSoonCount = openTasks.filter(
       (t) => t.deadline && new Date(t.deadline).getTime() <= now.getTime() + ONE_DAY_MS

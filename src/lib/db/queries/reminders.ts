@@ -1,7 +1,7 @@
 import { format } from "date-fns";
-import { and, eq } from "drizzle-orm";
+import { and, eq, ne } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { reminderLog, users, type User, type Task } from "@/lib/db/schema";
+import { reminderLog, tasks, users, type User, type Task } from "@/lib/db/schema";
 
 export type TaskWithAssignee = Task & { assignee: User };
 
@@ -25,6 +25,31 @@ export async function getOverdueTasks(): Promise<TaskWithAssignee[]> {
 
 export async function getActiveUsers(): Promise<User[]> {
   return db.select().from(users).where(eq(users.isActive, true));
+}
+
+export type OpenTask = Pick<Task, "assigneeId" | "status" | "deadline">;
+
+/**
+ * All non-done tasks, minimal columns. Fetched once and grouped by assignee
+ * in memory for the digest email loop, instead of one query per user.
+ */
+export async function getOpenTasksByAssignee(): Promise<Map<string, OpenTask[]>> {
+  const rows = await db
+    .select({
+      assigneeId: tasks.assigneeId,
+      status: tasks.status,
+      deadline: tasks.deadline,
+    })
+    .from(tasks)
+    .where(ne(tasks.status, "done"));
+
+  const byAssignee = new Map<string, OpenTask[]>();
+  for (const row of rows) {
+    const list = byAssignee.get(row.assigneeId) ?? [];
+    list.push(row);
+    byAssignee.set(row.assigneeId, list);
+  }
+  return byAssignee;
 }
 
 /**

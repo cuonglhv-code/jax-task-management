@@ -8,6 +8,7 @@ import {
   jsonb,
   date,
   uniqueIndex,
+  index,
   type AnyPgColumn,
 } from "drizzle-orm/pg-core";
 import { relations } from "drizzle-orm";
@@ -63,71 +64,97 @@ export const users = pgTable("users", {
     .defaultNow(),
 });
 
-export const tasks = pgTable("tasks", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  title: text("title").notNull(),
-  description: text("description"),
-  category: text("category"),
-  priority: priorityEnum("priority").notNull().default("mid"),
-  status: statusEnum("status").notNull().default("todo"),
-  deadline: timestamp("deadline", { withTimezone: true }),
-  assigneeId: uuid("assignee_id")
-    .notNull()
-    .references(() => users.id),
-  createdById: uuid("created_by_id")
-    .notNull()
-    .references(() => users.id),
-  googleEventId: text("google_event_id"),
-  createdAt: timestamp("created_at", { withTimezone: true })
-    .notNull()
-    .defaultNow(),
-  updatedAt: timestamp("updated_at", { withTimezone: true })
-    .notNull()
-    .defaultNow(),
-  completedAt: timestamp("completed_at", { withTimezone: true }),
-});
+export const tasks = pgTable(
+  "tasks",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    title: text("title").notNull(),
+    description: text("description"),
+    category: text("category"),
+    priority: priorityEnum("priority").notNull().default("mid"),
+    status: statusEnum("status").notNull().default("todo"),
+    deadline: timestamp("deadline", { withTimezone: true }),
+    assigneeId: uuid("assignee_id")
+      .notNull()
+      .references(() => users.id),
+    createdById: uuid("created_by_id")
+      .notNull()
+      .references(() => users.id),
+    googleEventId: text("google_event_id"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    completedAt: timestamp("completed_at", { withTimezone: true }),
+  },
+  (table) => [
+    // listVisibleTasks / getWorkload / send-reminders all filter by assignee
+    index("tasks_assignee_id_idx").on(table.assigneeId),
+    index("tasks_created_by_id_idx").on(table.createdById),
+    // getDueSoonTasks / getOverdueTasks / getOverdueAndAtRisk filter on
+    // (status != 'done' AND deadline <= X) together
+    index("tasks_status_deadline_idx").on(table.status, table.deadline),
+  ]
+);
 
-export const taskComments = pgTable("task_comments", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  taskId: uuid("task_id")
-    .notNull()
-    .references(() => tasks.id, { onDelete: "cascade" }),
-  authorId: uuid("author_id")
-    .notNull()
-    .references(() => users.id),
-  body: text("body").notNull(),
-  createdAt: timestamp("created_at", { withTimezone: true })
-    .notNull()
-    .defaultNow(),
-});
+export const taskComments = pgTable(
+  "task_comments",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    taskId: uuid("task_id")
+      .notNull()
+      .references(() => tasks.id, { onDelete: "cascade" }),
+    authorId: uuid("author_id")
+      .notNull()
+      .references(() => users.id),
+    body: text("body").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [index("task_comments_task_id_idx").on(table.taskId)]
+);
 
-export const taskActivityLog = pgTable("task_activity_log", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  taskId: uuid("task_id")
-    .notNull()
-    .references(() => tasks.id, { onDelete: "cascade" }),
-  actorId: uuid("actor_id")
-    .notNull()
-    .references(() => users.id),
-  action: activityActionEnum("action").notNull(),
-  detail: jsonb("detail"),
-  createdAt: timestamp("created_at", { withTimezone: true })
-    .notNull()
-    .defaultNow(),
-});
+export const taskActivityLog = pgTable(
+  "task_activity_log",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    taskId: uuid("task_id")
+      .notNull()
+      .references(() => tasks.id, { onDelete: "cascade" }),
+    actorId: uuid("actor_id")
+      .notNull()
+      .references(() => users.id),
+    action: activityActionEnum("action").notNull(),
+    detail: jsonb("detail"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [index("task_activity_log_task_id_idx").on(table.taskId)]
+);
 
-export const notifications = pgTable("notifications", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  userId: uuid("user_id")
-    .notNull()
-    .references(() => users.id, { onDelete: "cascade" }),
-  type: notificationTypeEnum("type").notNull(),
-  taskId: uuid("task_id").references(() => tasks.id, { onDelete: "cascade" }),
-  read: boolean("read").notNull().default(false),
-  createdAt: timestamp("created_at", { withTimezone: true })
-    .notNull()
-    .defaultNow(),
-});
+export const notifications = pgTable(
+  "notifications",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    type: notificationTypeEnum("type").notNull(),
+    taskId: uuid("task_id").references(() => tasks.id, { onDelete: "cascade" }),
+    read: boolean("read").notNull().default(false),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    // getUnreadCount / listNotifications filter by (userId, read) together
+    index("notifications_user_id_read_idx").on(table.userId, table.read),
+  ]
+);
 
 export const reminderLog = pgTable(
   "reminder_log",

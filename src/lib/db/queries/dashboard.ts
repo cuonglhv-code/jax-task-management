@@ -29,17 +29,15 @@ export async function getWorkload(): Promise<WorkloadRow[]> {
 export type OverdueRow = Task & { assignee: User };
 
 export async function getOverdueAndAtRisk(): Promise<OverdueRow[]> {
-  const now = new Date();
-  const in48h = new Date(now.getTime() + 48 * 60 * 60 * 1000);
+  const in48h = new Date(Date.now() + 48 * 60 * 60 * 1000);
 
   const tasks = await db.query.tasks.findMany({
-    where: (t, { ne, isNotNull, and }) => and(ne(t.status, "done"), isNotNull(t.deadline)),
+    where: (t, { ne, isNotNull, lte, and }) =>
+      and(ne(t.status, "done"), isNotNull(t.deadline), lte(t.deadline, in48h)),
     with: { assignee: true },
   });
 
-  return tasks
-    .filter((t) => t.deadline && new Date(t.deadline) <= in48h)
-    .sort((a, b) => a.assignee.name.localeCompare(b.assignee.name));
+  return tasks.sort((a, b) => a.assignee.name.localeCompare(b.assignee.name));
 }
 
 export type CategoryCount = { category: string; count: number };
